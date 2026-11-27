@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="beige">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2F4A">
+<meta name="description" content="2027년 달력·일정표 시험판">
+<title>2027 달력·일정표</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--title:#1F2F4A;--accent:#B08D57;--sub:#7A6B58;--paper:#FBF8F3;--card:#FFFFFF;--head:#E8DAC3;--headtxt:#1F2F4A;--headsun:#B5524B;--headsat:#3B5F8F;
+--grid:#D9CDB9;--line2:#EAE1D2;--sun:#B5524B;--sat:#3B5F8F;--holfill:#F7E6E2;--out:#F3ECE0;--today:#EBD9B5;--lunar:#7F7668;--anniv:#4E7A5C;--band:#B08D57;--titlebg:#F5EEE2;--btntxt:#FFFFFF;--base:18px}
+[data-theme="green"]{--title:#2E5A4C;--accent:#6FA287;--sub:#5F7D70;--paper:#FFFFFF;--card:#FFFFFF;--head:#3F7A62;--headtxt:#FFFFFF;--headsun:#FFE0DC;--headsat:#DCEBFF;
+--grid:#CFE0D5;--line2:#E3EEE7;--sun:#C0574F;--sat:#3E6E9A;--holfill:#FBEAE8;--out:#F0F6F2;--today:#D5ECDD;--lunar:#6F8378;--anniv:#3F7A62;--band:#3F7A62;--titlebg:#EEF5F0}
+[data-theme="pink"]{--title:#5B5660;--accent:#D990A3;--sub:#857B83;--paper:#FFFFFF;--card:#FFFFFF;--head:#F2D3DD;--headtxt:#5B5660;--headsun:#B0303F;--headsat:#4F73A0;
+--grid:#E8D6DD;--line2:#F3E8EC;--sun:#B0303F;--sat:#4F73A0;--holfill:#F6E3E1;--out:#FBF0F3;--today:#F6D2DD;--lunar:#8C8289;--anniv:#7A6A9E;--band:#C77890;--titlebg:#FDF5F7}
+[data-size="big"]{--base:21px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:var(--base);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:#333;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:1rem;line-height:1.5;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 12px}
+main.wrap{padding-bottom:64px}
+header.top{position:sticky;top:0;z-index:20;background:var(--titlebg);border-top:6px solid var(--band);border-bottom:1px solid var(--grid)}
+header.top .wrap{display:flex;align-items:center;gap:8px;min-height:62px}
+header.top h1{flex:1;margin:0;font-size:1.15rem;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--title);background:var(--card);color:var(--title);font-weight:700;font-size:1rem}
+.btn.main{background:var(--title);color:var(--btntxt)}
+.btn.soft{border-color:var(--grid);color:#444}
+.btn.danger{border-color:var(--sun);color:var(--sun)}
+.btn.small{min-height:40px;padding:4px 12px;font-size:.9rem}
+.btn:active{transform:scale(.97)}
+.banner{background:#FFF8DC;border:1px solid #E9D9A0;border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner p{margin:0;flex:1;min-width:150px}
+.view{display:none;padding-top:8px}
+.view.on{display:block}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.bar h2{flex:1;margin:0;text-align:center;color:var(--title);font-size:1.45rem}
+.bar h2 small{display:block;font-size:.8rem;color:var(--accent);font-weight:700;letter-spacing:.08em}
+.arrow{min-width:56px;min-height:52px;border-radius:12px;border:2px solid var(--grid);background:var(--card);font-size:1.4rem;font-weight:700;color:var(--title)}
+.arrow:disabled{opacity:.3}
+.months{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:0 0 auto;min-width:48px;min-height:44px;border-radius:22px;border:1px solid var(--grid);background:var(--card);font-weight:700;color:var(--title)}
+.months button.on{background:var(--title);color:#fff;border-color:var(--title)}
+/* 월간 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--grid);border-top:1px solid var(--grid);background:var(--card);border-radius:4px}
+.cal .wd{background:var(--head);color:var(--headtxt);text-align:center;font-weight:700;padding:6px 0;border-right:1px solid var(--grid);border-bottom:2px solid var(--accent)}
+.cal .wd.su{color:var(--headsun)} .cal .wd.sa{color:var(--headsat)}
+.cell{min-height:86px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:3px 3px 4px;overflow:hidden;cursor:pointer;position:relative;min-width:0;background:var(--card)}
+.cell.blank{background:var(--out);cursor:default}
+.cell.hol{background:var(--holfill)}
+.cell.today{box-shadow:inset 0 0 0 3px var(--accent)}
+.cell.sel{outline:3px solid var(--title);outline-offset:-3px}
+.cell .top{display:flex;justify-content:space-between;align-items:flex-start;gap:2px}
+.num{font-size:1.05rem;font-weight:800;color:var(--title);line-height:1.1}
+.su .num,.hol .num,.num.red{color:var(--sun)} .sa .num,.num.blue{color:var(--sat)}
+.lun{font-size:11px;color:var(--lunar);white-space:nowrap;line-height:1.3;text-align:right}
+.cell .lun{display:block;overflow:hidden;text-overflow:clip}
+.son{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:4px;padding:0 3px;margin-left:1px;line-height:1.35}
+.hname{font-size:11.5px;font-weight:700;color:var(--sun);line-height:1.25;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.aname{font-size:11.5px;font-weight:700;color:var(--anniv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.chip{display:block;font-size:11.5px;line-height:1.35;border-radius:4px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.more{font-size:11px;color:var(--sub);font-weight:700}
+.c-가족{background:#FCE6D2;color:#A0521A}.c-가게{background:#DFEFD8;color:#3B7530}.c-병원{background:#EAE2F4;color:#6A4C93}
+.c-모임{background:#DDEBF8;color:#2D5D8C}.c-기타{background:#ECECEC;color:#555}.c-세금{background:#FFF1C2;color:#7A5D00}.c-기념일{background:transparent;color:var(--anniv);border:1px solid var(--anniv)}
+.legend{font-size:.85rem;color:var(--sub);margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.legend .chip{display:inline-block;margin:0;font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:14px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 8px;color:var(--title);font-size:1.15rem}
+textarea,input[type=text],input[type=date],input[type=time],input[type=number],select{width:100%;min-height:50px;padding:10px 12px;border:2px solid var(--grid);border-radius:10px;background:#fff;font-size:1rem}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--title)}
+.hint{font-size:.85rem;color:var(--sub);margin:4px 0 0}
+/* 주간 */
+.week{display:grid;gap:8px}
+.wday{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:10px 12px;cursor:pointer;min-width:0}
+.wday.hol{background:var(--holfill)} .wday.today{box-shadow:inset 0 0 0 3px var(--accent)} .wday.blank{opacity:.55}
+.wday .wh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px dashed var(--line2);padding-bottom:4px;margin-bottom:4px}
+.wday .wh b{font-size:1.1rem;color:var(--title)} .wday.su .wh b,.wday.hol .wh b{color:var(--sun)} .wday.sa .wh b{color:var(--sat)}
+.wday .lun{font-size:.8rem}
+.wday .chip{font-size:.92rem;padding:2px 6px;white-space:normal}
+.wday .hname,.wday .aname{font-size:.9rem;white-space:normal}
+.empty{color:#999;font-size:.9rem}
+/* 하루 */
+.dayhead{background:var(--card);border:1px solid var(--grid);border-radius:14px;padding:12px 14px}
+.dayhead .big{font-size:1.5rem;font-weight:800;color:var(--title)}
+.dayhead .big.red{color:var(--sun)} .dayhead .big.blue{color:var(--sat)}
+.tag{display:inline-block;padding:2px 10px;border-radius:14px;font-size:.9rem;font-weight:700;margin:4px 4px 0 0}
+.tag.h{background:var(--holfill);color:var(--sun)} .tag.a{background:#fff;border:1px solid var(--anniv);color:var(--anniv)} .tag.s{background:var(--accent);color:#fff} .tag.t{background:#FFF1C2;color:#7A5D00}
+.slots{background:var(--card);border:1px solid var(--grid);border-radius:14px;overflow:hidden}
+.slot{display:flex;border-bottom:1px solid var(--line2);min-height:54px}
+.slot:last-child{border-bottom:0}
+.slot .tm{flex:0 0 92px;padding:12px 8px;font-size:.9rem;color:var(--sub);font-weight:700;border-right:1px solid var(--line2);background:var(--titlebg)}
+.slot .ev{flex:1;padding:6px 8px;display:flex;flex-direction:column;gap:4px;justify-content:center;cursor:pointer;min-width:0}
+.evitem{display:flex;align-items:center;gap:8px;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer;min-width:0}
+.evitem span.t{flex:0 0 auto;font-size:.9rem}
+.evitem span.x{flex:1;overflow-wrap:anywhere}
+.addhere{color:#bbb;font-size:.9rem}
+/* 할 일 */
+.todo{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line2)}
+.todo:last-child{border-bottom:0}
+.chk{flex:0 0 44px;height:44px;border-radius:10px;border:3px solid var(--title);background:#fff;font-size:1.4rem;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center}
+.todo.done .chk{background:var(--anniv);border-color:var(--anniv)}
+.todo .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.todo.done .tx{color:#9a9a9a;text-decoration:line-through}
+.todo .meta{font-size:.85rem;color:var(--sub)}
+.todo .meta.late{color:var(--sun);font-weight:700}
+.iconbtn{flex:0 0 auto;min-width:48px;min-height:44px;border-radius:10px;border:1px solid var(--grid);background:#fff;color:#666;font-size:.9rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:48px;padding:6px 14px;border-radius:24px;border:2px solid var(--grid);background:#fff;font-weight:700}
+.seg button.on{border-color:var(--title);background:var(--title);color:#fff}
+.seg.cats button{min-width:84px}
+.seg.cats button.on{border:3px solid var(--title);box-shadow:0 0 0 2px #fff inset}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+label.f{display:block;font-weight:700;color:var(--title);margin:12px 0 4px}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--head);color:var(--headtxt);padding:8px 6px;text-align:left;border-bottom:2px solid var(--accent)}
+table.t td{padding:9px 6px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr.moved td{background:#FFF8DC}
+.scrollx{overflow-x:auto}
+/* 하단 메뉴 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:2px solid var(--grid);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(6,1fr);padding:0 4px}
+nav.tabs button{min-height:66px;border:0;background:none;font-size:16px;font-weight:800;color:#777;border-top:4px solid transparent;padding:4px 0}
+nav.tabs button.on{color:var(--title);border-top-color:var(--accent);background:var(--titlebg)}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;min-width:64px;height:64px;border-radius:32px;border:0;background:var(--title);color:#fff;font-size:1.05rem;font-weight:800;padding:0 20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+footer{text-align:center;font-size:12px;color:#999;padding:18px 0 8px}
+/* 창 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 6px;color:var(--title);font-size:1.25rem}
+.sheet .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sheet .acts .btn{flex:1 1 120px}
+#toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-size:1rem;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#toast.on{opacity:.95}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.themes button{border:3px solid var(--grid);border-radius:14px;background:#fff;padding:10px;text-align:left;font-weight:700;min-height:72px}
+.themes button.on{border-color:var(--title)}
+.sw{display:flex;gap:4px;margin-bottom:6px}.sw i{width:26px;height:18px;border-radius:4px;display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:820px){
+  header.top h1{font-size:1.35rem}
+  .cell{min-height:128px;padding:5px 6px}
+  .num{font-size:1.25rem}
+  .lun{font-size:13px}.son{font-size:12px}
+  .hname,.aname{font-size:14px}
+  .chip{font-size:14px;padding:1px 5px}
+  .more{font-size:13px}
+  .week{grid-template-columns:repeat(7,1fr)}
+  .wday{min-height:260px;padding:8px}
+  .monthwrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+  .modal{align-items:center}
+  .sheet{border-radius:18px}
+  nav.tabs button{font-size:17px}
+}
+@media (max-width:380px){ nav.tabs button{font-size:15px} .cell{min-height:78px} }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>2027 달력·일정표</h1>
+  <button class="btn" id="btnToday" type="button">오늘</button>
+</div></header>
+
+<main class="wrap">
+  <div class="banner" id="sampleBanner" hidden>
+    <p>「(예시)」 일정은 연습용입니다.</p>
+    <button class="btn small" type="button" data-act="clearSamples">예시 지우기</button>
+  </div>
+
+  <!-- 월간 -->
+  <section class="view" id="v-month" aria-label="월간 달력">
+    <div class="bar">
+      <button class="arrow" id="mPrev" type="button" aria-label="이전 달">‹</button>
+      <h2 id="mTitle"></h2>
+      <button class="arrow" id="mNext" type="button" aria-label="다음 달">›</button>
+    </div>
+    <div class="months" id="mList"></div>
+    <div class="monthwrap">
+      <div>
+        <div class="cal" id="mGrid"></div>
+        <div class="legend">
+          <span style="color:var(--sun);font-weight:700">빨간 날 = 일요일·공휴일</span>
+          <span style="color:var(--sat);font-weight:700">파란 날 = 토요일</span>
+          <span>작은 글씨 = 음력</span>
+          <span><span class="son">손</span> = 손 없는 날</span>
+        </div>
+        <div class="legend">
+          <span class="chip c-가족">가족</span><span class="chip c-가게">가게</span><span class="chip c-병원">병원</span><span class="chip c-모임">모임</span><span class="chip c-기타">기타</span><span class="chip c-세금">세금</span><span class="chip c-기념일">기념일</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>이달의 메모</h3>
+        <textarea id="monthMemo" placeholder="이달에 챙길 일을 적어 두세요"></textarea>
+        <p class="hint">적는 대로 저장됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 주간 -->
+  <section class="view" id="v-week" aria-label="주간 보기">
+    <div class="bar">
+      <button class="arrow" id="wPrev" type="button" aria-label="이전 주">‹</button>
+      <h2 id="wTitle"></h2>
+      <button class="arrow" id="wNext" type="button" aria-label="다음 주">›</button>
+    </div>
+    <div class="week" id="wGrid"></div>
+  </section>
+
+  <!-- 하루 -->
+  <section class="view" id="v-day" aria-label="하루 보기">
+    <div class="bar">
+      <button class="arrow" id="dPrev" type="button" aria-label="전날">‹</button>
+      <h2 id="dTitle"></h2>
+      <button class="arrow" id="dNext" type="button" aria-label="다음 날">›</button>
+    </div>
+    <div class="dayhead" id="dHead"></div>
+    <div class="card" style="padding:0;border:0;background:none">
+      <h3 style="margin:14px 0 8px">시간대 일정 <span class="hint">(빈 칸을 누르면 그 시간에 일정 추가)</span></h3>
+      <div class="slots" id="dSlots"></div>
+    </div>
+    <div class="card">
+      <h3>이날 할 일</h3>
+      <div id="dTodos"></div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="dTodoText" placeholder="할 일을 적고 「추가」" aria-label="이날 할 일">
+        <button class="btn main" type="button" id="dTodoAdd" style="flex:0 0 96px">추가</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>이날 메모</h3>
+      <textarea id="dMemo" placeholder="오늘 있었던 일, 기억할 것"></textarea>
+      <p class="hint">적는 대로 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- 할 일 -->
+  <section class="view" id="v-todo" aria-label="할 일 목록">
+    <div class="bar"><h2>해야 할 일</h2></div>
+    <div class="card">
+      <label class="f" for="tText" style="margin-top:0">새 할 일</label>
+      <input type="text" id="tText" placeholder="예: 가게 간판 전구 바꾸기">
+      <div class="row">
+        <div><label class="f" for="tCat">구분</label>
+          <select id="tCat"><option>가족</option><option>가게</option><option>병원</option><option>모임</option><option selected>기타</option></select></div>
+        <div><label class="f" for="tDue">마감일 (없어도 됨)</label><input type="date" id="tDue" min="2027-01-01" max="2027-12-31"></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn main" type="button" id="tAdd" style="width:100%">할 일 추가</button></div>
+    </div>
+    <div class="seg" id="tFilter" style="margin:6px 0">
+      <button type="button" data-f="left" class="on">남은 일</button><button type="button" data-f="all">전체</button><button type="button" data-f="done">끝낸 일</button>
+    </div>
+    <p id="tCount" style="font-weight:700;color:var(--title);margin:8px 2px"></p>
+    <div class="card" id="tList"></div>
+  </section>
+
+  <!-- 기념일 -->
+  <section class="view" id="v-anniv" aria-label="기념일">
+    <div class="bar"><h2>생일·기념일</h2></div>
+    <div class="card">
+      <p style="margin:0">월·일만 적으면 2027년 달력에 해마다 같은 날로 표시됩니다. 음력 생신·제사는 「음력」을 고르면 2027년 양력 날짜로 바꿔 드립니다.</p>
+      <button class="btn main" type="button" id="aNew" style="width:100%;margin-top:12px">＋ 기념일 추가</button>
+    </div>
+    <div id="aList"></div>
+  </section>
+
+  <!-- 더보기 -->
+  <section class="view" id="v-more" aria-label="더보기">
+    <div class="seg" id="moreTabs" style="margin:6px 0 4px">
+      <button type="button" data-p="holi" class="on">2027 연휴</button><button type="button" data-p="tax">세금 일정</button><button type="button" data-p="hols">공휴일</button><button type="button" data-p="set">설정·백업</button>
+    </div>
+    <div id="p-holi"></div>
+    <div id="p-tax" hidden></div>
+    <div id="p-hols" hidden></div>
+    <div id="p-set" hidden>
+      <div class="card">
+        <h3>색 테마</h3>
+        <div class="themes" id="themeBox"></div>
+      </div>
+      <div class="card">
+        <h3>글씨 크기</h3>
+        <div class="seg" id="sizeBox"><button type="button" data-s="normal">보통</button><button type="button" data-s="big">크게</button></div>
+      </div>
+      <div class="card">
+        <h3>세금 일정 달력에 보이기</h3>
+        <div class="seg" id="taxBox"><button type="button" data-v="1">보이기</button><button type="button" data-v="0">숨기기</button></div>
+        <p class="hint">가게·사업자 세금 신고 날짜를 달력에 노란색으로 표시합니다.</p>
+      </div>
+      <div class="card">
+        <h3>백업 (꼭 해 두세요)</h3>
+        <p style="margin:0 0 10px">적은 내용은 이 휴대폰(또는 이 컴퓨터) 안에만 저장됩니다. 기기를 바꾸거나 인터넷 기록을 지우기 전에 백업 파일로 내보내 두세요.</p>
+        <div class="row">
+          <button class="btn main" type="button" data-act="exportJson">백업 파일로 내보내기</button>
+          <button class="btn" type="button" data-act="importJson">백업 파일 불러오기</button>
+        </div>
+        <div style="margin-top:10px"><button class="btn soft" type="button" data-act="exportCsv" style="width:100%">엑셀(CSV)로 내보내기</button></div>
+        <input type="file" id="fileIn" accept=".json,application/json" class="vh" aria-label="백업 파일 고르기">
+        <p class="hint" id="lastBackup"></p>
+      </div>
+      <div class="card">
+        <h3>지우기</h3>
+        <div class="row">
+          <button class="btn soft" type="button" data-act="clearSamples">예시 지우기</button>
+          <button class="btn danger" type="button" data-act="clearAll">모두 지우기</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>휴대폰 화면에 앱처럼 두기</h3>
+        <p style="margin:0">크롬: 오른쪽 위 점 세 개 → 「홈 화면에 추가」 또는 「앱 설치」<br>아이폰 사파리: 아래 공유 버튼 → 「홈 화면에 추가」<br>한 번 열어 두면 인터넷이 없어도 열립니다.</p>
+      </div>
+      <p class="hint">공휴일·음력 출처: 우주항공청공고 제2026-0078호 「2027년 월력요항」(2026년 6월 29일 관보). 정부가 임시공휴일을 새로 정하면 일정에 직접 적어 주세요.</p>
+    </div>
+  </section>
+
+  <footer>ⓒ 2026 설명불가생활연구소 · 시험판</footer>
+</main>
+
+<button class="fab" id="fab" type="button" aria-label="일정 추가">＋ 일정</button>
+
+<nav class="tabs" aria-label="메뉴"><div class="wrap">
+  <button type="button" data-v="month">달력</button>
+  <button type="button" data-v="week">주간</button>
+  <button type="button" data-v="day">하루</button>
+  <button type="button" data-v="todo">할 일</button>
+  <button type="button" data-v="anniv">기념일</button>
+  <button type="button" data-v="more">더보기</button>
+</div></nav>
+
+<!-- 일정 창 -->
+<div class="modal" id="evModal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <div class="sheet">
+    <h3 id="evTitle">일정 추가</h3>
+    <label class="f" for="eDate">날짜</label>
+    <input type="date" id="eDate" min="2027-01-01" max="2027-12-31">
+    <label class="f" for="eTime">시간 (없어도 됨)</label>
+    <div class="row"><input type="time" id="eTime" step="600"><button class="btn soft" type="button" id="eNoTime" style="flex:0 0 120px">시간 없음</button></div>
+    <label class="f">구분</label>
+    <div class="seg cats" id="eCats"></div>
+    <label class="f" for="eText">내용</label>
+    <input type="text" id="eText" placeholder="예: 치과 예약, 재료 주문" maxlength="80">
+    <label class="f" for="eMemo">메모 (없어도 됨)</label>
+    <input type="text" id="eMemo" placeholder="장소, 준비물 등" maxlength="200">
+    <div class="acts">
+      <button class="btn main" type="button" id="eSave">저장</button>
+      <button class="btn soft" type="button" data-close>닫기</button>
+      <button class="btn danger" type="button" id="eDel" hidden>지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 기념일 창 -->
+<div class="modal" id="anModal" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+  <div class="sheet">
+    <h3 id="anTitle">기념일 추가</h3>
+    <label class="f">종류</label>
+    <div class="seg" id="aKind"><button type="button">생일</button><button type="button">기념일</button><button type="button">제사</button><button type="button">기타</button></div>
+    <label class="f">양력 / 음력</label>
+    <div class="seg" id="aCal"><button type="button">양력</button><button type="button">음력</button></div>
+    <div class="row">
+      <div><label class="f" for="aM">월</label><select id="aM"></select></div>
+      <div><label class="f" for="aD">일</label><select id="aD"></select></div>
+    </div>
+    <label class="f" for="aText">달력에 보일 글</label>
+    <input type="text" id="aText" placeholder="예: 어머니 생신, 결혼기념일" maxlength="40">
+    <p class="hint" id="aPreview" style="font-size:1rem;font-weight:700;color:var(--anniv)"></p>
+    <div class="acts">
+      <button class="btn main" type="button" id="aSave">저장</button>
+      <button class="btn soft" type="button" data-close>닫기</button>
+      <button class="btn danger" type="button" id="aDel" hidden>지우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 창 -->
+<div class="modal" id="askModal" role="alertdialog" aria-modal="true" aria-labelledby="askMsg">
+  <div class="sheet">
+    <h3 id="askMsg"></h3>
+    <div class="acts">
+      <button class="btn main" type="button" id="askOk">네</button>
+      <button class="btn soft" type="button" id="askNo">아니요</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ===== 공식 자료: 우주항공청공고 제2026-0078호 「2027년 월력요항」 ===== */
+const HOLIDAYS = [
+ ['2027-01-01','신정','1월 1일','공휴일'],['2027-02-06','설날 연휴','설날(연휴)','명절'],['2027-02-07','설날','설날(연휴)','명절'],
+ ['2027-02-08','설날 연휴','설날(연휴)','명절'],['2027-02-09','대체공휴일','대체공휴일(설날)','대체공휴일'],['2027-03-01','삼일절','3·1절','국경일'],
+ ['2027-05-01','노동절','노동절','공휴일'],['2027-05-03','대체공휴일','대체공휴일(노동절)','대체공휴일'],['2027-05-05','어린이날','어린이날','공휴일'],
+ ['2027-05-13','부처님오신날','부처님 오신 날','공휴일'],['2027-06-06','현충일','현충일','공휴일'],['2027-07-17','제헌절','제헌절','국경일'],
+ ['2027-07-19','대체공휴일','대체공휴일(제헌절)','대체공휴일'],['2027-08-15','광복절','광복절','국경일'],['2027-08-16','대체공휴일','대체공휴일(광복절)','대체공휴일'],
+ ['2027-09-14','추석 연휴','추석(연휴)','명절'],['2027-09-15','추석','추석(연휴)','명절'],['2027-09-16','추석 연휴','추석(연휴)','명절'],
+ ['2027-10-03','개천절','개천절','국경일'],['2027-10-04','대체공휴일','대체공휴일(개천절)','대체공휴일'],['2027-10-09','한글날','한글날','국경일'],
+ ['2027-10-11','대체공휴일','대체공휴일(한글날)','대체공휴일'],['2027-12-25','성탄절','기독탄신일','공휴일'],['2027-12-27','대체공휴일','대체공휴일(기독탄신일)','대체공휴일']];
+const LOCAL_HOLIDAYS = [['2027-04-03','4·3희생자 추념일','제주특별자치도'],['2027-05-11','동학농민혁명 기념일','전북특별자치도 정읍시'],['2027-05-18','5·18민주화운동 기념일','광주광역시']];
+/* 음력 월 시작일 [음력연도, 음력월, 양력 시작일, 일수] (2027년 윤달 없음) */
+const LUNAR_MONTHS = [[2026,11,'2026-12-09',30],[2026,12,'2027-01-08',30],[2027,1,'2027-02-07',29],[2027,2,'2027-03-08',30],[2027,3,'2027-04-07',29],
+ [2027,4,'2027-05-06',30],[2027,5,'2027-06-05',29],[2027,6,'2027-07-04',29],[2027,7,'2027-08-02',30],[2027,8,'2027-09-01',29],[2027,9,'2027-09-30',29],
+ [2027,10,'2027-10-29',30],[2027,11,'2027-11-28',30],[2027,12,'2027-12-28',30]];
+/* 세금 일정 [법정 기한, 달력 표시, 내용, 대상] - 참고용 */
+const TAX = [
+ ['2027-01-10','원천세 신고','원천세 신고·납부 (2026년 12월 지급분, 반기 납부자는 하반기분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-01-25','부가세 확정신고','부가가치세 2기 확정신고·납부 (2026년 7~12월분, 간이과세자는 1년분)','일반·간이과세자'],
+ ['2027-02-10','원천세·사업장현황','원천세 신고·납부(1월 지급분) / 면세사업자 사업장현황신고','직원 둔 곳 / 면세사업자'],
+ ['2027-03-10','원천세·지급명세서','원천세 신고·납부(2월분, 연말정산분) / 근로·사업·퇴직소득 지급명세서 제출','직원·프리랜서에게 돈 준 곳'],
+ ['2027-03-31','법인세 신고','법인세 신고·납부 (12월 결산 법인)','법인'],
+ ['2027-04-10','원천세 신고','원천세 신고·납부 (3월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-04-25','부가세 예정','부가가치세 1기 예정고지 납부(개인) / 예정신고(법인)','일반과세자·법인'],
+ ['2027-05-10','원천세 신고','원천세 신고·납부 (4월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-05-31','종합소득세 신고','종합소득세·개인지방소득세 확정신고·납부 (2026년 귀속)','개인사업자·부업 소득 있는 분'],
+ ['2027-06-10','원천세 신고','원천세 신고·납부 (5월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-06-30','성실신고 종소세','성실신고확인대상자 종합소득세 신고·납부','성실신고확인대상자'],
+ ['2027-07-10','원천세 신고','원천세 신고·납부 (6월 지급분, 반기 납부자는 상반기분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-07-25','부가세 확정신고','부가가치세 1기 확정신고·납부 (2027년 1~6월분)','일반과세자'],
+ ['2027-08-10','원천세 신고','원천세 신고·납부 (7월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-09-10','원천세 신고','원천세 신고·납부 (8월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-10-10','원천세 신고','원천세 신고·납부 (9월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-10-25','부가세 예정','부가가치세 2기 예정고지 납부(개인) / 예정신고(법인)','일반과세자·법인'],
+ ['2027-11-10','원천세 신고','원천세 신고·납부 (10월 지급분)','직원·프리랜서에게 돈 준 곳'],
+ ['2027-11-30','종소세 중간예납','종합소득세 중간예납 납부 (고지서)','개인사업자'],
+ ['2027-12-10','원천세 신고','원천세 신고·납부 (11월 지급분)','직원·프리랜서에게 돈 준 곳']];
+const HOLI_RUNS = [
+ ['2027-01-01','2027-01-03','새해 연휴','-','-'],
+ ['2027-02-06','2027-02-09','설 연휴','2/5(금) 연차 → 2/5~2/9 5일','2/4(목)·2/5(금) 연차 → 2/4~2/9 6일'],
+ ['2027-02-27','2027-03-01','3·1절 연휴','2/26(금) 연차 → 4일','2/25(목)·26(금) 연차 → 5일'],
+ ['2027-05-01','2027-05-03','노동절 연휴','5/4(화) 연차 → 5/1~5/5 5일','4/30(금)·5/4(화) 연차 → 4/30~5/5 6일'],
+ ['2027-07-17','2027-07-19','제헌절 연휴','7/16(금) 연차 → 4일','7/15(목)·16(금) 연차 → 5일'],
+ ['2027-08-14','2027-08-16','광복절 연휴','8/13(금) 연차 → 4일','8/12(목)·13(금) 연차 → 5일'],
+ ['2027-09-14','2027-09-16','추석 연휴','9/13(월) 연차 → 9/11~9/16 6일','9/13(월)·9/17(금) 연차 → 9/11~9/19 9일'],
+ ['2027-10-02','2027-10-04','개천절 연휴','10/1(금) 연차 → 4일','9/30(목)·10/1(금) 연차 → 5일'],
+ ['2027-10-09','2027-10-11','한글날 연휴','10/8(금) 연차 → 4일','10/7(목)·8(금) 연차 → 5일'],
+ ['2027-12-25','2027-12-27','성탄절 연휴','12/24(금) 연차 → 4일','12/23(목)·24(금) 연차 → 5일']];
+const HOLI_TIPS = ['가장 긴 연휴: 설 연휴 2월 6일(토)~9일(화) 4일',
+ '연차 이틀로 가장 길게: 추석 9월 13일(월)·17일(금) 연차 → 9월 11일~19일 9일',
+ '연차 나흘이면: 10월 5~8일 연차 → 10월 2일~11일 10일',
+ '평일 공휴일이 없는 달: 4월·6월·11월',
+ '가게를 월요일에 쉬는 분: 공휴일 월요일 8번(2/8, 3/1, 5/3, 7/19, 8/16, 10/4, 10/11, 12/27)은 미리 영업 여부를 정해 두세요'];
+const CATS = ['가족','가게','병원','모임','기타'];
+const THEMES = {beige:{name:'베이지·남색',sw:['#1F2F4A','#B08D57','#E8DAC3'],bar:'#1F2F4A',bg:'#FBF8F3'},
+ green:{name:'진한 초록',sw:['#2E5A4C','#3F7A62','#D5ECDD'],bar:'#2E5A4C',bg:'#FFFFFF'},
+ pink:{name:'분홍·회색',sw:['#5B5660','#D990A3','#F2D3DD'],bar:'#5B5660',bg:'#FFFFFF'}};
+const WD = '일월화수목금토';
+const MIN_DN = dnOf('2027-01-01'), MAX_DN = dnOf('2027-12-31');
+
+/* ===== 날짜 도구 (날짜를 '하루 번호'로 다룸, 시간대 영향 없음) ===== */
+function dnOf(iso){const [y,m,d]=iso.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);}
+function dn(y,m,d){return Math.round(Date.UTC(y,m-1,d)/864e5);}
+function isoOf(n){const t=new Date(n*864e5);return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0');}
+function ymd(n){const t=new Date(n*864e5);return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()};}
+function dow(n){return ((n%7)+7+4)%7;}
+function todayDn(){const t=new Date();return dn(t.getFullYear(),t.getMonth()+1,t.getDate());}
+function md(n){const a=ymd(n);return a.m+'월 '+a.d+'일';}
+function mdw(n){return md(n)+'('+WD[dow(n)]+')';}
+function daysIn(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function tmLabel(t){if(!t)return '';const [h,mi]=t.split(':').map(Number);const ap=h<12?'오전':'오후';let hh=h%12;if(hh===0)hh=12;if(h===12)return '낮 12시'+(mi?' '+mi+'분':'');return ap+' '+hh+'시'+(mi?' '+mi+'분':'');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+const HOL = {}; HOLIDAYS.forEach(h=>HOL[dnOf(h[0])]={short:h[1],full:h[2],kind:h[3]});
+const LM = LUNAR_MONTHS.map(x=>({y:x[0],m:x[1],s:dnOf(x[2]),len:x[3]}));
+function lunarOf(n){let r=null;for(const x of LM){if(x.s<=n)r=x;}if(!r||n>=r.s+r.len)return null;const d=n-r.s+1;return {y:r.y,m:r.m,d,son:(d%10===9||d%10===0)};}
+function isHolOrSun(n){return !!HOL[n]||dow(n)===0;}
+function nextWorkday(n){while(dow(n)===0||dow(n)===6||HOL[n])n++;return n;}
+const TAXD = TAX.map(t=>{const legal=dnOf(t[0]);return {legal,real:nextWorkday(legal),short:t[1],full:t[2],who:t[3]};});
+const TAXBY = {}; TAXD.forEach(t=>TAXBY[t.real]=t);
+
+/* ===== 기념일 → 2027 양력 ===== */
+function annivDates(a){
+  const out=[];let note='';
+  if(a.cal==='음력'){
+    for(const x of LM){if(x.m!==a.m)continue;const day=Math.min(a.d,x.len);const n=x.s+day-1;
+      if(n>=MIN_DN&&n<=MAX_DN){out.push(n);if(a.d>x.len)note='그 해 음력 '+a.m+'월은 '+x.len+'일까지라 '+x.len+'일로 표시';}}
+    if(out.length===2)note=(note?note+' · ':'')+'2027년에 두 번 있음';
+    if(!out.length)note='2027년 양력 날짜로 바꿀 수 없어요';
+  }else{
+    let d=a.d;const lim=daysIn(2027,a.m);if(d>lim){note='2027년 '+a.m+'월은 '+lim+'일까지라 '+lim+'일로 표시';d=lim;}
+    out.push(dn(2027,a.m,d));
+  }
+  return {dates:out,note};
+}
+
+/* ===== 저장 ===== */
+const KEY='cal2027-data-v1';
+let S;
+function sampleData(){
+  return {app:'calendar2027',ver:1,
+    events:[{id:uid(),date:'2027-01-08',time:'10:00',cat:'가게',text:'재료 주문(예시)',memo:'',sample:true},
+            {id:uid(),date:'2027-01-15',time:'18:30',cat:'가족',text:'가족 외식(예시)',memo:'',sample:true},
+            {id:uid(),date:'2027-01-20',time:'09:30',cat:'병원',text:'건강검진(예시)',memo:'',sample:true},
+            {id:uid(),date:'2027-01-23',time:'',cat:'모임',text:'동창회(예시)',memo:'',sample:true}],
+    annivs:[{id:uid(),kind:'생일',cal:'양력',m:1,d:12,text:'아버지 생신(예시)',sample:true},
+            {id:uid(),kind:'기념일',cal:'양력',m:1,d:27,text:'결혼기념일(예시)',sample:true},
+            {id:uid(),kind:'제사',cal:'음력',m:12,d:15,text:'할머니 제사(예시)',sample:true}],
+    todos:[{id:uid(),text:'가게 간판 전구 바꾸기(예시)',cat:'가게',due:'2027-01-05',done:true,sample:true},
+           {id:uid(),text:'부모님 건강검진 예약(예시)',cat:'가족',due:'2027-01-20',done:false,sample:true},
+           {id:uid(),text:'종합소득세 자료 챙기기(예시)',cat:'가게',due:'2027-05-20',done:false,sample:true}],
+    memos:{},monthMemos:{},settings:{theme:'beige',size:'normal',showTax:true},lastBackup:''};
+}
+function normalize(o){
+  const b=sampleData();
+  const r={app:'calendar2027',ver:1,events:[],annivs:[],todos:[],memos:{},monthMemos:{},settings:b.settings,lastBackup:''};
+  if(Array.isArray(o.events))r.events=o.events.filter(e=>e&&e.date&&e.text).map(e=>({id:String(e.id||uid()),date:String(e.date),time:String(e.time||''),cat:CATS.includes(e.cat)?e.cat:'기타',text:String(e.text),memo:String(e.memo||''),sample:!!e.sample}));
+  if(Array.isArray(o.annivs))r.annivs=o.annivs.filter(a=>a&&a.m&&a.d).map(a=>({id:String(a.id||uid()),kind:String(a.kind||'기념일'),cal:a.cal==='음력'?'음력':'양력',m:Math.min(12,Math.max(1,+a.m)),d:Math.min(31,Math.max(1,+a.d)),text:String(a.text||''),sample:!!a.sample}));
+  if(Array.isArray(o.todos))r.todos=o.todos.filter(t=>t&&t.text).map(t=>({id:String(t.id||uid()),text:String(t.text),cat:CATS.includes(t.cat)?t.cat:'기타',due:String(t.due||''),done:!!t.done,sample:!!t.sample}));
+  if(o.memos&&typeof o.memos==='object')for(const k in o.memos)r.memos[k]=String(o.memos[k]);
+  if(o.monthMemos&&typeof o.monthMemos==='object')for(const k in o.monthMemos)r.monthMemos[k]=String(o.monthMemos[k]);
+  if(o.settings){r.settings={theme:THEMES[o.settings.theme]?o.settings.theme:'beige',size:o.settings.size==='big'?'big':'normal',showTax:o.settings.showTax!==false};}
+  r.lastBackup=String(o.lastBackup||'');
+  return r;
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normalize(JSON.parse(raw));}catch(e){}return sampleData();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해 저장하지 못했어요');}}
+S=load(); save();
+
+/* ===== 화면 상태 ===== */
+let view='month', sel=clamp(todayDn()), todoFilter='left', editEvId=null, editAnId=null, evCat='기타', anKind='생일', anCal='양력', morePane='holi';
+function clamp(n){return Math.min(MAX_DN,Math.max(MIN_DN,n));}
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200);}
+function ask(msg,ok='네'){return new Promise(res=>{$('askMsg').textContent=msg;$('askOk').textContent=ok;const m=$('askModal');m.classList.add('on');
+  const done=v=>{m.classList.remove('on');$('askOk').onclick=$('askNo').onclick=null;res(v);};$('askOk').onclick=()=>done(true);$('askNo').onclick=()=>done(false);});}
+
+/* 날짜별 모음 */
+let IDX;
+function buildIndex(){
+  IDX={ev:{},an:{},todo:{}};
+  for(const e of S.events){const n=dnOf(e.date);(IDX.ev[n]=IDX.ev[n]||[]).push(e);}
+  for(const k in IDX.ev)IDX.ev[k].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  for(const a of S.annivs){for(const n of annivDates(a).dates)(IDX.an[n]=IDX.an[n]||[]).push(a);}
+  for(const t of S.todos){if(t.due){const n=dnOf(t.due);(IDX.todo[n]=IDX.todo[n]||[]).push(t);}}
+}
+function dayInfo(n){return {hol:HOL[n],lun:lunarOf(n),an:IDX.an[n]||[],ev:IDX.ev[n]||[],tax:S.settings.showTax?TAXBY[n]:null,todo:IDX.todo[n]||[]};}
+function lunText(l){return l?(l.d===1?'음 '+l.m+'.1':l.m+'.'+l.d):'';}
+
+/* ===== 월간 ===== */
+function renderMonth(){
+  const {m}=ymd(sel); const y=2027;
+  $('mTitle').innerHTML=m+'월<small>2027 · '+['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'][m-1]+'</small>';
+  $('mPrev').disabled=m===1; $('mNext').disabled=m===12;
+  $('mList').innerHTML=Array.from({length:12},(_,i)=>'<button type="button" data-m="'+(i+1)+'" class="'+(i+1===m?'on':'')+'">'+(i+1)+'월</button>').join('');
+  const first=dn(y,m,1), start=first-dow(first), last=dn(y,m,daysIn(y,m)), td=todayDn();
+  const weeks=Math.ceil((last-start+1)/7);
+  let h=WD.split('').map((w,i)=>'<div class="wd'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>').join('');
+  for(let k=0;k<weeks*7;k++){
+    const n=start+k, inM=n>=first&&n<=last, wdN=k%7;
+    if(!inM){h+='<div class="cell blank" aria-hidden="true"></div>';continue;}
+    const I=dayInfo(n);
+    let cls='cell'+(wdN===0?' su':wdN===6?' sa':'')+(I.hol?' hol':'')+(n===td?' today':'')+(n===sel?' sel':'');
+    let inner='<div class="top"><span class="num">'+ymd(n).d+'</span>'+(I.lun&&I.lun.son?'<span class="son" title="손 없는 날">손</span>':'')+'</div><span class="lun">'+lunText(I.lun)+'</span>';
+    if(I.hol)inner+='<div class="hname">'+esc(I.hol.short)+'</div>';
+    I.an.slice(0,1).forEach(a=>inner+='<div class="aname">'+esc(a.text||a.kind)+(I.an.length>1?' 외'+(I.an.length-1):'')+'</div>');
+    const chips=[];if(I.tax)chips.push('<span class="chip c-세금">'+esc(I.tax.short)+'</span>');
+    I.ev.forEach(e=>chips.push('<span class="chip c-'+e.cat+'">'+esc(e.text)+'</span>'));
+    const maxC=window.innerWidth>=820?4:2;
+    inner+=chips.slice(0,maxC).join('');
+    if(chips.length>maxC)inner+='<div class="more">+'+(chips.length-maxC)+'개</div>';
+    const label=md(n)+' '+WD[dow(n)]+'요일'+(I.hol?' '+I.hol.full:'')+(I.ev.length?' 일정 '+I.ev.length+'개':'');
+    h+='<div class="'+cls+'" role="button" tabindex="0" data-dn="'+n+'" aria-label="'+esc(label)+'">'+inner+'</div>';
+  }
+  $('mGrid').innerHTML=h;
+  $('monthMemo').value=S.monthMemos[m]||'';
+}
+/* ===== 주간 ===== */
+function renderWeek(){
+  const start=sel-dow(sel), td=todayDn();
+  $('wTitle').innerHTML=md(start)+' ~ '+md(start+6)+'<small>주간 보기</small>';
+  $('wPrev').disabled=start<=MIN_DN; $('wNext').disabled=start+6>=MAX_DN;
+  let h='';
+  for(let i=0;i<7;i++){
+    const n=start+i, I=dayInfo(n), out=n<MIN_DN||n>MAX_DN;
+    let cls='wday'+(i===0?' su':i===6?' sa':'')+(I.hol?' hol':'')+(n===td?' today':'')+(out?' blank':'');
+    let b='<div class="wh"><b>'+ymd(n).d+'일 '+WD[i]+'</b><span class="lun">'+(I.lun&&I.lun.son?'<span class="son">손</span> ':'')+(I.lun?'음 '+I.lun.m+'.'+I.lun.d:'')+'</span></div>';
+    if(I.hol)b+='<div class="hname">'+esc(I.hol.full)+'</div>';
+    I.an.forEach(a=>b+='<div class="aname">'+esc(a.text||a.kind)+'</div>');
+    if(I.tax)b+='<span class="chip c-세금">[세금] '+esc(I.tax.short)+'</span>';
+    I.ev.forEach(e=>b+='<span class="chip c-'+e.cat+'">'+(e.time?esc(tmLabel(e.time))+' ':'')+esc(e.text)+'</span>');
+    I.todo.forEach(t=>b+='<div class="empty" style="color:#555">'+(t.done?'☑ ':'☐ ')+esc(t.text)+'</div>');
+    if(!I.hol&&!I.an.length&&!I.tax&&!I.ev.length&&!I.todo.length)b+='<div class="empty">일정 없음</div>';
+    h+='<div class="'+cls+'" role="button" tabindex="0" data-dn="'+n+'">'+b+'</div>';
+  }
+  $('wGrid').innerHTML=h;
+}
+/* ===== 하루 ===== */
+function renderDay(){
+  const n=sel, I=dayInfo(n), w=dow(n);
+  $('dTitle').innerHTML=md(n)+' '+WD[w]+'요일<small>하루 보기</small>';
+  $('dPrev').disabled=n<=MIN_DN; $('dNext').disabled=n>=MAX_DN;
+  let h='<div class="big'+(I.hol||w===0?' red':w===6?' blue':'')+'">2027년 '+md(n)+' '+WD[w]+'요일'+(n===todayDn()?' · 오늘':'')+'</div>';
+  if(I.lun)h+='<div style="color:var(--lunar)">음력 '+(I.lun.y!==2027?I.lun.y+'년 ':'')+I.lun.m+'월 '+I.lun.d+'일</div>';
+  if(I.hol)h+='<span class="tag h">'+esc(I.hol.full)+'</span>';
+  if(I.lun&&I.lun.son)h+='<span class="tag s">손 없는 날</span>';
+  I.an.forEach(a=>h+='<span class="tag a">'+esc(a.kind)+' · '+esc(a.text)+(a.cal==='음력'?' (음 '+a.m+'.'+a.d+')':'')+'</span>');
+  if(I.tax)h+='<div class="tag t" style="display:block;border-radius:10px;padding:8px 10px;margin-top:8px">[세금] '+esc(I.tax.full)+'<br><span style="font-weight:400">대상: '+esc(I.tax.who)+(I.tax.real!==I.tax.legal?' · 원래 기한 '+md(I.tax.legal)+'이 쉬는 날이라 미뤄짐':'')+'<br>참고용입니다. 신고 전 홈택스에서 꼭 확인하세요.</span></div>';
+  $('dHead').innerHTML=h;
+  // 시간대
+  const hours=[];for(let k=7;k<=21;k++)hours.push(k);
+  const by={none:[]};hours.forEach(k=>by[k]=[]);
+  I.ev.forEach(e=>{if(!e.time){by.none.push(e);return;}let hh=+e.time.split(':')[0];if(hh<7)hh=7;if(hh>21)hh=21;by[hh].push(e);});
+  const evHtml=e=>'<div class="evitem c-'+e.cat+'" data-ev="'+esc(e.id)+'" role="button" tabindex="0"><span class="t">'+(e.time?esc(tmLabel(e.time)):'['+e.cat+']')+'</span><span class="x">'+esc(e.text)+(e.memo?'<br><span style="font-weight:400;font-size:.88rem">'+esc(e.memo)+'</span>':'')+'</span></div>';
+  let s='<div class="slot"><div class="tm">시간 미정</div><div class="ev" data-hour="">'+(by.none.length?by.none.map(evHtml).join(''):'<span class="addhere">＋ 추가</span>')+'</div></div>';
+  hours.forEach(k=>{s+='<div class="slot"><div class="tm">'+tmLabel(String(k).padStart(2,'0')+':00')+'</div><div class="ev" data-hour="'+k+'">'+(by[k].length?by[k].map(evHtml).join(''):'<span class="addhere">＋</span>')+'</div></div>';});
+  $('dSlots').innerHTML=s;
+  // 할 일
+  $('dTodos').innerHTML=I.todo.length?I.todo.map(todoHtml).join(''):'<p class="empty">이날까지 할 일이 없습니다.</p>';
+  $('dMemo').value=S.memos[isoOf(n)]||'';
+}
+/* ===== 할 일 ===== */
+function todoHtml(t){
+  const late=!t.done&&t.due&&dnOf(t.due)<todayDn();
+  return '<div class="todo'+(t.done?' done':'')+'"><button type="button" class="chk" data-tchk="'+esc(t.id)+'" aria-label="'+(t.done?'완료 취소':'완료로 표시')+'">'+(t.done?'✓':'')+'</button>'+
+   '<div class="tx">'+esc(t.text)+'<div class="meta'+(late?' late':'')+'"><span class="chip c-'+t.cat+'" style="display:inline-block;margin:0 6px 0 0">'+t.cat+'</span>'+(t.due?'마감 '+mdw(dnOf(t.due))+(late?' · 지났어요':''):'마감 없음')+'</div></div>'+
+   '<button type="button" class="iconbtn" data-tdel="'+esc(t.id)+'">지우기</button></div>';
+}
+function renderTodo(){
+  const all=S.todos.slice().sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999')));
+  const list=all.filter(t=>todoFilter==='all'||(todoFilter==='done'?t.done:!t.done));
+  const done=S.todos.filter(t=>t.done).length;
+  $('tCount').textContent='전체 '+S.todos.length+'개 · 끝낸 일 '+done+'개 · 남은 일 '+(S.todos.length-done)+'개';
+  $('tList').innerHTML=list.length?list.map(todoHtml).join(''):'<p class="empty">목록이 비어 있습니다.</p>';
+  document.querySelectorAll('#tFilter button').forEach(b=>b.classList.toggle('on',b.dataset.f===todoFilter));
+}
+/* ===== 기념일 ===== */
+function renderAnniv(){
+  const arr=S.annivs.map(a=>({a,r:annivDates(a)})).sort((x,y)=>(x.r.dates[0]||1e9)-(y.r.dates[0]||1e9));
+  $('aList').innerHTML=arr.length?'<div class="card">'+arr.map(({a,r})=>'<div class="todo" data-an="'+esc(a.id)+'" role="button" tabindex="0" style="cursor:pointer"><div class="tx"><b style="color:var(--anniv)">'+esc(a.text||a.kind)+'</b><div class="meta">'+esc(a.kind)+' · '+a.cal+' '+a.m+'월 '+a.d+'일 → 2027년 <b style="color:var(--title)">'+(r.dates.map(mdw).join(', ')||'-')+'</b>'+(r.note?'<br><span style="color:var(--sun)">'+esc(r.note)+'</span>':'')+'</div></div><span class="iconbtn" style="display:flex;align-items:center;justify-content:center">고치기</span></div>').join('')+'</div>':'<p class="empty">아직 적은 기념일이 없습니다.</p>';
+}
+/* ===== 더보기 ===== */
+function renderMore(){
+  document.querySelectorAll('#moreTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===morePane));
+  ['holi','tax','hols','set'].forEach(p=>$('p-'+p).hidden=p!==morePane);
+  if(morePane==='holi'){
+    $('p-holi').innerHTML='<div class="card"><h3>2027 연휴 한눈에</h3><p class="hint" style="margin-bottom:8px">주 5일 근무 기준 3일 이상 쉬는 연휴 10번(우주항공청 2027년 월력요항과 같음). 연차를 붙이면 길어지는 날도 함께 적었습니다.</p><div class="scrollx"><table class="t"><tr><th>연휴</th><th>날짜</th><th>연차 하루 붙이면</th><th>연차 이틀 붙이면</th></tr>'+
+     HOLI_RUNS.map(r=>{const a=dnOf(r[0]),b=dnOf(r[1]);return '<tr><td><b>'+r[2]+'</b></td><td><a href="#" data-go="'+a+'" style="color:var(--title);font-weight:700">'+mdw(a)+' ~ '+mdw(b)+'</a><br>'+(b-a+1)+'일</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>';}).join('')+'</table></div></div>'+
+     '<div class="card"><h3>알아 두면 좋은 점</h3>'+HOLI_TIPS.map(t=>'<p style="margin:6px 0">· '+t+'</p>').join('')+'</div>';
+  }else if(morePane==='tax'){
+    $('p-tax').innerHTML='<div class="card"><h3>가게·사업자 세금 신고 일정</h3><p style="margin:0 0 6px;color:var(--sun);font-weight:700">참고용입니다. 신고 전 홈택스(hometax.go.kr)에서 꼭 확인하세요.</p><p class="hint" style="margin-bottom:8px">기한이 토·일·공휴일이면 다음 영업일로 미뤄 계산했습니다(노란 줄). 정부가 기한을 늘리면 달라질 수 있습니다.</p><div class="scrollx"><table class="t"><tr><th>실제 기한</th><th>내용</th><th>대상</th></tr>'+
+     TAXD.map(t=>'<tr class="'+(t.real!==t.legal?'moved':'')+'"><td><a href="#" data-go="'+t.real+'" style="color:var(--title);font-weight:700">'+mdw(t.real)+'</a>'+(t.real!==t.legal?'<br><span class="hint">원래 '+md(t.legal)+'</span>':'')+'</td><td>'+esc(t.full)+'</td><td>'+esc(t.who)+'</td></tr>').join('')+'</table></div></div>';
+  }else if(morePane==='hols'){
+    $('p-hols').innerHTML='<div class="card"><h3>2027년 공휴일 (24일)</h3><div class="scrollx"><table class="t"><tr><th>날짜</th><th>이름</th><th>구분</th></tr>'+
+     HOLIDAYS.map(h=>{const n=dnOf(h[0]);return '<tr><td><a href="#" data-go="'+n+'" style="color:var(--sun);font-weight:700">'+mdw(n)+'</a></td><td>'+h[2]+'</td><td>'+h[3]+'</td></tr>';}).join('')+'</table></div>'+
+     '<p class="hint">출처: 우주항공청공고 제2026-0078호 「2027년 월력요항」</p></div>'+
+     '<div class="card"><h3>지방 공휴일 (그 지역 관공서만 쉼)</h3>'+LOCAL_HOLIDAYS.map(l=>'<p style="margin:6px 0">· '+mdw(dnOf(l[0]))+' '+l[1]+' ('+l[2]+')</p>').join('')+'<p class="hint">달력에는 빨간 날로 표시하지 않았습니다.</p></div>';
+  }else{
+    $('themeBox').innerHTML=Object.entries(THEMES).map(([k,t])=>'<button type="button" data-theme="'+k+'" class="'+(S.settings.theme===k?'on':'')+'"><span class="sw">'+t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+t.name+(S.settings.theme===k?' (사용 중)':'')+'</button>').join('');
+    document.querySelectorAll('#sizeBox button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.settings.size));
+    document.querySelectorAll('#taxBox button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.settings.showTax));
+    $('lastBackup').textContent=S.lastBackup?'마지막 백업: '+S.lastBackup:'아직 백업한 적이 없습니다.';
+  }
+}
+function applySettings(){
+  const r=document.documentElement;r.dataset.theme=S.settings.theme;r.dataset.size=S.settings.size;
+  document.querySelector('meta[name=theme-color]').content=THEMES[S.settings.theme].bar;
+}
+function render(){
+  buildIndex(); applySettings();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  document.querySelectorAll('nav.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===view);b.setAttribute('aria-current',b.dataset.v===view?'page':'false');});
+  $('sampleBanner').hidden=!hasSamples();
+  ({month:renderMonth,week:renderWeek,day:renderDay,todo:renderTodo,anniv:renderAnniv,more:renderMore})[view]();
+}
+function hasSamples(){return S.events.some(x=>x.sample)||S.annivs.some(x=>x.sample)||S.todos.some(x=>x.sample);}
+function go(v){view=v;render();window.scrollTo(0,0);}
+
+/* ===== 일정 창 ===== */
+function openEv(e,preset){
+  editEvId=e?e.id:null;
+  $('evTitle').textContent=e?'일정 고치기':'일정 추가';
+  $('eDate').value=e?e.date:isoOf(preset&&preset.date!=null?preset.date:sel);
+  $('eTime').value=e?e.time:(preset&&preset.hour!=null&&preset.hour!==''?String(preset.hour).padStart(2,'0')+':00':'');
+  evCat=e?e.cat:'기타'; drawCats();
+  $('eText').value=e?e.text:''; $('eMemo').value=e?e.memo:'';
+  $('eDel').hidden=!e;
+  $('evModal').classList.add('on'); setTimeout(()=>$('eText').focus(),50);
+}
+const CATCOL={'가족':['#FCE6D2','#A0521A'],'가게':['#DFEFD8','#3B7530'],'병원':['#EAE2F4','#6A4C93'],'모임':['#DDEBF8','#2D5D8C'],'기타':['#ECECEC','#555555']};
+function drawCats(){$('eCats').innerHTML=CATS.map(c=>'<button type="button" class="'+(c===evCat?'on':'')+'" style="background:'+CATCOL[c][0]+';color:'+CATCOL[c][1]+'" data-cat="'+c+'" aria-pressed="'+(c===evCat)+'">'+(c===evCat?'✓ ':'')+c+'</button>').join('');}
+function saveEv(){
+  const date=$('eDate').value, text=$('eText').value.trim();
+  if(!date||dnOf(date)<MIN_DN||dnOf(date)>MAX_DN){toast('2027년 날짜를 골라 주세요');return;}
+  if(!text){toast('내용을 적어 주세요');$('eText').focus();return;}
+  const o={date,time:$('eTime').value||'',cat:evCat,text,memo:$('eMemo').value.trim()};
+  if(editEvId){const e=S.events.find(x=>x.id===editEvId);Object.assign(e,o,{sample:e.sample&&e.text===text});}
+  else S.events.push(Object.assign({id:uid(),sample:false},o));
+  save(); closeModals(); sel=dnOf(date); render(); toast(md(sel)+'에 저장했습니다');
+}
+/* ===== 기념일 창 ===== */
+function openAn(a){
+  editAnId=a?a.id:null;
+  $('anTitle').textContent=a?'기념일 고치기':'기념일 추가';
+  anKind=a?a.kind:'생일'; anCal=a?a.cal:'양력';
+  $('aM').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'월</option>').join('');
+  $('aD').innerHTML=Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'일</option>').join('');
+  $('aM').value=a?a.m:1; $('aD').value=a?a.d:1; $('aText').value=a?a.text:'';
+  $('aDel').hidden=!a; drawAn(); $('anModal').classList.add('on');
+}
+function drawAn(){
+  document.querySelectorAll('#aKind button').forEach(b=>b.classList.toggle('on',b.textContent===anKind));
+  document.querySelectorAll('#aCal button').forEach(b=>b.classList.toggle('on',b.textContent===anCal));
+  const r=annivDates({cal:anCal,m:+$('aM').value,d:+$('aD').value});
+  $('aPreview').textContent='2027년 달력에는 '+(r.dates.map(mdw).join(', ')||'-')+'에 표시됩니다.'+(r.note?' ('+r.note+')':'');
+}
+function saveAn(){
+  const text=$('aText').value.trim(); if(!text){toast('달력에 보일 글을 적어 주세요');$('aText').focus();return;}
+  const o={kind:anKind,cal:anCal,m:+$('aM').value,d:+$('aD').value,text};
+  if(editAnId){const a=S.annivs.find(x=>x.id===editAnId);Object.assign(a,o,{sample:false});}
+  else S.annivs.push(Object.assign({id:uid(),sample:false},o));
+  save(); closeModals(); render(); const r=annivDates(o); toast('저장했습니다 · 2027년 '+(r.dates.map(md).join(', ')||'-'));
+}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>{if(m.id!=='askModal')m.classList.remove('on');});}
+
+/* ===== 할 일 ===== */
+function addTodo(text,cat,due){text=text.trim();if(!text){toast('할 일을 적어 주세요');return false;}
+  S.todos.push({id:uid(),text,cat,due:due||'',done:false,sample:false});save();render();toast('할 일을 추가했습니다');return true;}
+
+/* ===== 백업 ===== */
+function stamp(){const t=new Date();return t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')+'_'+String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0');}
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+function backupJson(){const o=Object.assign({},S);o.exportedAt=new Date().toISOString();return JSON.stringify(o,null,1);}
+function exportJson(){const t=new Date();S.lastBackup=t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일 '+t.getHours()+'시 '+t.getMinutes()+'분';save();
+  download('2027달력_백업_'+stamp()+'.json',backupJson(),'application/json');render();toast('백업 파일을 내려받았습니다');}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function buildCsv(){
+  const rows=[['종류','날짜','시간','구분','내용','메모·상태']];
+  S.events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(e=>rows.push(['일정',e.date,e.time,e.cat,e.text,e.memo]));
+  S.annivs.forEach(a=>{const r=annivDates(a);rows.push(['기념일',r.dates.map(isoOf).join(' / '),'',a.kind,a.text,a.cal+' '+a.m+'월 '+a.d+'일'+(r.note?' ('+r.note+')':'')]);});
+  S.todos.forEach(t=>rows.push(['할 일',t.due,'',t.cat,t.text,t.done?'완료':'남음']));
+  Object.keys(S.memos).sort().forEach(k=>{if(S.memos[k])rows.push(['하루 메모',k,'','',S.memos[k],'']);});
+  return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+}
+function exportCsv(){download('2027달력_'+stamp()+'.csv',buildCsv(),'text/csv;charset=utf-8');toast('엑셀에서 열 수 있는 CSV 파일을 내려받았습니다');}
+async function importText(txt){
+  let o;try{o=JSON.parse(txt);}catch(e){toast('백업 파일을 읽지 못했어요');return false;}
+  if(!o||o.app!=='calendar2027'){toast('이 달력의 백업 파일이 아니에요');return false;}
+  const n=normalize(o);
+  if(!(await ask('백업 파일의 내용(일정 '+n.events.length+'개, 기념일 '+n.annivs.length+'개, 할 일 '+n.todos.length+'개)으로 바꿀까요? 지금 내용은 사라집니다.','바꾸기')))return false;
+  S=n;save();render();toast('백업 파일을 불러왔습니다');return true;
+}
+
+/* ===== 이벤트 연결 ===== */
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('button,[data-dn],[data-ev],[data-hour],[data-an],[data-go],[data-close]');if(!t)return;
+  if(t.matches('nav.tabs button')){go(t.dataset.v);return;}
+  if(t.dataset.close!==undefined){closeModals();return;}
+  if(t.dataset.go){ev.preventDefault();sel=+t.dataset.go;go('day');return;}
+  if(t.dataset.ev){const e=S.events.find(x=>x.id===t.dataset.ev);if(e)openEv(e);return;}
+  if(t.dataset.hour!==undefined&&t.classList.contains('ev')){openEv(null,{date:sel,hour:t.dataset.hour});return;}
+  if(t.dataset.dn&&!t.classList.contains('blank')){sel=+t.dataset.dn;if(sel<MIN_DN||sel>MAX_DN){sel=clamp(sel);}go('day');return;}
+  if(t.dataset.an){const a=S.annivs.find(x=>x.id===t.dataset.an);if(a)openAn(a);return;}
+  if(t.dataset.m){sel=dn(2027,+t.dataset.m,1);render();return;}
+  if(t.dataset.cat){evCat=t.dataset.cat;drawCats();return;}
+  if(t.dataset.tchk){const x=S.todos.find(y=>y.id===t.dataset.tchk);if(x){x.done=!x.done;save();render();toast(x.done?'끝낸 일로 표시했습니다':'남은 일로 되돌렸습니다');}return;}
+  if(t.dataset.tdel){const x=S.todos.find(y=>y.id===t.dataset.tdel);if(x&&await ask('「'+x.text+'」을(를) 지울까요?','지우기')){S.todos=S.todos.filter(y=>y!==x);save();render();toast('지웠습니다');}return;}
+  if(t.dataset.f){todoFilter=t.dataset.f;renderTodo();return;}
+  if(t.dataset.p){morePane=t.dataset.p;renderMore();return;}
+  if(t.dataset.theme){S.settings.theme=t.dataset.theme;save();render();toast(THEMES[S.settings.theme].name+' 테마로 바꿨습니다');return;}
+  if(t.dataset.s){S.settings.size=t.dataset.s;save();render();return;}
+  if(t.parentElement&&t.parentElement.id==='taxBox'){S.settings.showTax=t.dataset.v==='1';save();render();toast(S.settings.showTax?'세금 일정을 달력에 보입니다':'세금 일정을 숨겼습니다');return;}
+  if(t.parentElement&&t.parentElement.id==='aKind'){anKind=t.textContent;drawAn();return;}
+  if(t.parentElement&&t.parentElement.id==='aCal'){anCal=t.textContent;drawAn();return;}
+  const act=t.dataset.act;
+  if(act==='clearSamples'){if(!hasSamples()){toast('지울 예시가 없습니다');return;}if(await ask('「(예시)」 일정·기념일·할 일을 모두 지울까요? 직접 적은 내용은 그대로 둡니다.','예시 지우기')){S.events=S.events.filter(x=>!x.sample);S.annivs=S.annivs.filter(x=>!x.sample);S.todos=S.todos.filter(x=>!x.sample);save();render();toast('예시를 지웠습니다');}return;}
+  if(act==='clearAll'){if(await ask('적은 내용을 모두 지울까요? 되돌릴 수 없으니 먼저 백업해 두세요.','모두 지우기')){const st=S.settings;S=normalize({});S.settings=st;save();render();toast('모두 지웠습니다');}return;}
+  if(act==='exportJson'){exportJson();return;}
+  if(act==='importJson'){$('fileIn').value='';$('fileIn').click();return;}
+  if(act==='exportCsv'){exportCsv();return;}
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-dn],[role=button][data-ev],[role=button][data-an]')){e.preventDefault();e.target.click();}
+  if(e.key==='Escape')closeModals();
+});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='askModal')closeModals();}));
+$('btnToday').onclick=()=>{const td=todayDn();sel=clamp(td);if(td<MIN_DN)toast('아직 2027년 전이라 1월 1일로 갑니다');else if(td>MAX_DN)toast('2027년이 지나 12월 31일로 갑니다');if(!['month','week','day'].includes(view))view='month';render();};
+$('fab').onclick=()=>openEv(null,{date:sel});
+$('mPrev').onclick=()=>{const {m}=ymd(sel);if(m>1){sel=dn(2027,m-1,1);render();}};
+$('mNext').onclick=()=>{const {m}=ymd(sel);if(m<12){sel=dn(2027,m+1,1);render();}};
+$('wPrev').onclick=()=>{sel=clamp(sel-7);render();};
+$('wNext').onclick=()=>{sel=clamp(sel+7);render();};
+$('dPrev').onclick=()=>{sel=clamp(sel-1);render();};
+$('dNext').onclick=()=>{sel=clamp(sel+1);render();};
+$('eSave').onclick=saveEv;
+$('eNoTime').onclick=()=>{$('eTime').value='';};
+$('eDel').onclick=async()=>{const e=S.events.find(x=>x.id===editEvId);if(e&&await ask('「'+e.text+'」 일정을 지울까요?','지우기')){S.events=S.events.filter(x=>x!==e);save();closeModals();render();toast('지웠습니다');}};
+$('aNew').onclick=()=>openAn(null);
+$('aSave').onclick=saveAn;
+$('aM').onchange=drawAn; $('aD').onchange=drawAn;
+$('aDel').onclick=async()=>{const a=S.annivs.find(x=>x.id===editAnId);if(a&&await ask('「'+a.text+'」 기념일을 지울까요?','지우기')){S.annivs=S.annivs.filter(x=>x!==a);save();closeModals();render();toast('지웠습니다');}};
+$('tAdd').onclick=()=>{if(addTodo($('tText').value,$('tCat').value,$('tDue').value)){$('tText').value='';$('tDue').value='';}};
+$('tText').addEventListener('keydown',e=>{if(e.key==='Enter')$('tAdd').click();});
+$('dTodoAdd').onclick=()=>{if(addTodo($('dTodoText').value,'기타',isoOf(sel)))$('dTodoText').value='';};
+$('dTodoText').addEventListener('keydown',e=>{if(e.key==='Enter')$('dTodoAdd').click();});
+$('eText').addEventListener('keydown',e=>{if(e.key==='Enter')saveEv();});
+let memoT;
+$('dMemo').addEventListener('input',()=>{clearTimeout(memoT);memoT=setTimeout(()=>{const k=isoOf(sel),v=$('dMemo').value;if(v)S.memos[k]=v;else delete S.memos[k];save();},400);});
+$('monthMemo').addEventListener('input',()=>{clearTimeout(memoT);memoT=setTimeout(()=>{const m=ymd(sel).m,v=$('monthMemo').value;if(v)S.monthMemos[m]=v;else delete S.monthMemos[m];save();},400);});
+$('fileIn').addEventListener('change',()=>{const f=$('fileIn').files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(f,'utf-8');});
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(view==='month')renderMonth();},200);});
+window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render();}});
+
+render();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
